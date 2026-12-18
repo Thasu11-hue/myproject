@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LumiSpend — Student Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative subtle background blobs -->
+  <div class="bg-orb bg-orb-purple" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-pink" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Navigation / Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-name">LumiSpend</h1>
+            <span class="badge-pill">Student Edition</span>
+          </div>
+          <p class="current-date" id="currentDateDisplay">Loading date...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-soft" id="loadSampleBtn" title="Restore sample student transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Demo Data</span>
+        </button>
+
+        <button type="button" class="btn btn-danger-soft" id="clearAllBtn" title="Clear all transactions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          </svg>
+          <span>Clear All</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="themeToggleBtn"
+          aria-label="Toggle dark mode"
+          title="Switch theme"
+        >
+          <!-- Sun icon -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+          <!-- Moon icon -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Financial Overview">
+        <!-- Total Balance -->
+        <article class="kpi-card kpi-balance">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Balance</span>
+            <span class="kpi-icon-wrap icon-purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="5" rx="2" />
+                <line x1="2" x2="22" y1="10" y2="10" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="totalBalanceValue">LKR 0.00</div>
+          <div class="kpi-sub" id="balanceStatusText">Available funds</div>
+        </article>
+
+        <!-- Total Income -->
+        <article class="kpi-card kpi-income">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Income</span>
+            <span class="kpi-icon-wrap icon-mint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7 17 9.2-9.2M17 17V7H7" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="totalIncomeValue">LKR 0.00</div>
+          <div class="kpi-sub" id="incomeCountText">0 income entries</div>
+        </article>
+
+        <!-- Total Expenses -->
+        <article class="kpi-card kpi-expense">
+          <div class="kpi-top">
+            <span class="kpi-label">Total Expenses</span>
+            <span class="kpi-icon-wrap icon-pink" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 7 7.8 16.2M7 7v10h10" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="totalExpenseValue">LKR 0.00</div>
+          <div class="kpi-sub" id="expenseCountText">0 expense entries</div>
+        </article>
+
+        <!-- Monthly Spending Summary -->
+        <article class="kpi-card kpi-monthly">
+          <div class="kpi-top">
+            <span class="kpi-label" id="monthlyCardLabel">This Month's Spending</span>
+            <span class="kpi-icon-wrap icon-lilac" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                <line x1="16" x2="16" y1="2" y2="6" />
+                <line x1="8" x2="8" y1="2" y2="6" />
+                <line x1="3" x2="21" y1="10" y2="10" />
+              </svg>
+            </span>
+          </div>
+          <div class="kpi-value" id="monthlySpendingValue">LKR 0.00</div>
+          <div class="kpi-sub" id="monthlySummaryDetail">Top category: —</div>
+        </article>
+      </section>
+
+      <!-- Workspace Grid: Add Transaction + Analytics Charts -->
+      <section class="workspace-grid">
+        <!-- Add Transaction Form Card -->
+        <section class="panel add-panel" aria-labelledby="addTransactionHeading">
+          <div class="panel-header">
+            <div>
+              <h2 id="addTransactionHeading" class="panel-title">Add Transaction</h2>
+              <p class="panel-subtitle">Record income or student expenses in LKR</p>
+            </div>
+          </div>
+
+          <form id="transactionForm" class="tx-form" novalidate>
+            <!-- Type Switcher -->
+            <div class="type-toggle" role="radiogroup" aria-label="Transaction Type">
+              <input type="radio" name="txType" id="typeExpense" value="expense" checked />
+              <label for="typeExpense" class="type-option">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 12h8" />
+                </svg>
+                <span>Expense</span>
+              </label>
+
+              <input type="radio" name="txType" id="typeIncome" value="income" />
+              <label for="typeIncome" class="type-option">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 12h8" />
+                  <path d="M12 8v8" />
+                </svg>
+                <span>Income</span>
+              </label>
+            </div>
+
+            <div class="form-field">
+              <label for="txTitle">Title</label>
+              <input
+                type="text"
+                id="txTitle"
+                name="title"
+                placeholder="e.g., Campus Canteen Lunch"
+                maxlength="60"
+                required
+              />
+              <span class="field-error" id="txTitleError"></span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="txAmount">Amount (LKR)</label>
+                <div class="input-prefix-wrap">
+                  <span class="input-prefix">LKR</span>
+                  <input
+                    type="number"
+                    id="txAmount"
+                    name="amount"
+                    placeholder="0.00"
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
+                </div>
+                <span class="field-error" id="txAmountError"></span>
+              </div>
+
+              <div class="form-field">
+                <label for="txDate">Date</label>
+                <input type="date" id="txDate" name="date" required />
+                <span class="field-error" id="txDateError"></span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="txCategory">Category</label>
+              <select id="txCategory" name="category" required>
+                <!-- Populated dynamically based on Expense/Income type -->
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="submitTxBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="M5 12h14" />
+              </svg>
+              <span>Add Transaction</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Charts Column -->
+        <div class="charts-stack">
+          <!-- Expenses by Category Donut Chart -->
+          <section class="panel chart-panel" aria-labelledby="categoryChartHeading">
+            <div class="panel-header">
+              <div>
+                <h2 id="categoryChartHeading" class="panel-title">Expenses by Category</h2>
+                <p class="panel-subtitle">Breakdown across student spending categories</p>
+              </div>
+              <span class="pill-tag" id="categoryChartTotalTag">0 categories</span>
+            </div>
+
+            <div class="donut-layout" id="categoryChartContainer">
+              <div class="donut-canvas-wrap">
+                <svg id="categoryDonutSvg" class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Expenses by category chart"></svg>
+                <div class="donut-center">
+                  <span class="donut-center-label">Total Spent</span>
+                  <strong class="donut-center-value" id="donutCenterTotal">LKR 0</strong>
+                </div>
+                <div class="chart-tooltip" id="donutTooltip" role="status" aria-hidden="true"></div>
+              </div>
+              <ul class="category-legend" id="categoryLegend"></ul>
+            </div>
+          </section>
+
+          <!-- Monthly Spending Statistics Bar Chart -->
+          <section class="panel chart-panel" aria-labelledby="monthlyChartHeading">
+            <div class="panel-header">
+              <div>
+                <h2 id="monthlyChartHeading" class="panel-title">Monthly Spending Statistics</h2>
+                <p class="panel-subtitle">6-month expense &amp; income comparison</p>
+              </div>
+              <div class="chart-legend-inline">
+                <span class="legend-dot-item"><span class="dot dot-purple"></span>Income</span>
+                <span class="legend-dot-item"><span class="dot dot-pink"></span>Expenses</span>
+              </div>
+            </div>
+
+            <div class="bar-chart-wrap" id="monthlyChartWrap">
+              <svg id="monthlyBarSvg" class="bar-svg" role="img" aria-label="Monthly spending statistics bar chart"></svg>
+              <div class="chart-tooltip" id="barTooltip" role="status" aria-hidden="true"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Transaction History -->
+      <section class="panel history-panel" aria-labelledby="historyHeading">
+        <div class="panel-header history-header">
+          <div>
+            <h2 id="historyHeading" class="panel-title">Transaction History</h2>
+            <p class="panel-subtitle" id="historyCountLabel">Showing 0 transactions</p>
+          </div>
+
+          <div class="history-filters">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search title or category..."
+                aria-label="Search transactions"
+              />
+            </div>
+
+            <select id="filterCategory" class="filter-select" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <optgroup label="Expense Categories">
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Education">Education</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+              </optgroup>
+              <optgroup label="Income Categories">
+                <option value="Allowance">Allowance</option>
+                <option value="Scholarship">Scholarship</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Gift">Gift</option>
+              </optgroup>
+            </select>
+
+            <div class="date-filter-group">
+              <select id="filterDatePreset" class="filter-select" aria-label="Filter by date range">
+                <option value="all">All Dates</option>
+                <option value="this-month">This Month</option>
+                <option value="last-month">Last Month</option>
+                <option value="last-7-days">Last 7 Days</option>
+                <option value="custom-date">Specific Date</option>
+              </select>
+              <input
+                type="date"
+                id="filterExactDate"
+                class="filter-date-input hidden"
+                aria-label="Select specific date"
+              />
+            </div>
+
+            <button type="button" class="btn btn-ghost hidden" id="resetFiltersBtn">Reset</button>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Strip for filtered or current month -->
+        <div class="history-summary-strip" id="historySummaryStrip">
+          <div class="strip-item">
+            <span class="strip-label">Filtered Income</span>
+            <strong class="strip-val text-income" id="filteredIncomeVal">LKR 0.00</strong>
+          </div>
+          <div class="strip-divider" aria-hidden="true"></div>
+          <div class="strip-item">
+            <span class="strip-label">Filtered Expenses</span>
+            <strong class="strip-val text-expense" id="filteredExpenseVal">LKR 0.00</strong>
+          </div>
+          <div class="strip-divider" aria-hidden="true"></div>
+          <div class="strip-item">
+            <span class="strip-label">Net Total</span>
+            <strong class="strip-val" id="filteredNetVal">LKR 0.00</strong>
+          </div>
+        </div>
+
+        <div class="transaction-list" id="transactionList" aria-live="polite">
+          <!-- Transaction rows rendered dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Transaction Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Edit Transaction</h3>
+        <button type="button" class="icon-btn modal-close" id="closeEditModalBtn" aria-label="Close edit dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editTransactionForm" class="tx-form" novalidate>
+        <input type="hidden" id="editTxId" />
+
+        <div class="type-toggle" role="radiogroup" aria-label="Edit Transaction Type">
+          <input type="radio" name="editTxType" id="editTypeExpense" value="expense" />
+          <label for="editTypeExpense" class="type-option">Expense</label>
+
+          <input type="radio" name="editTxType" id="editTypeIncome" value="income" />
+          <label for="editTypeIncome" class="type-option">Income</label>
+        </div>
+
+        <div class="form-field">
+          <label for="editTxTitle">Title</label>
+          <input type="text" id="editTxTitle" maxlength="60" required />
+          <span class="field-error" id="editTxTitleError"></span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="editTxAmount">Amount (LKR)</label>
+            <div class="input-prefix-wrap">
+              <span class="input-prefix">LKR</span>
+              <input type="number" id="editTxAmount" min="0.01" step="0.01" required />
+            </div>
+            <span class="field-error" id="editTxAmountError"></span>
+          </div>
+
+          <div class="form-field">
+            <label for="editTxDate">Date</label>
+            <input type="date" id="editTxDate" required />
+            <span class="field-error" id="editTxDateError"></span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="editTxCategory">Category</label>
+          <select id="editTxCategory" required></select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-soft" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (for Delete / Clear All) -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="confirm-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      </div>
+      <h3 id="confirmModalTitle" class="confirm-title">Confirm Action</h3>
+      <p id="confirmModalMessage" class="confirm-message">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmProceedBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
